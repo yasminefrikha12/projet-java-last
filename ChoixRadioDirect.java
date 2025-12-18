@@ -1,32 +1,35 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
-public class ChoixRadioDirect {
+public class ChoixRadioDirect extends JFrame {
 
-    JFrame f = new JFrame("choix");
     JRadioButton rbVoir = new JRadioButton("Voir Users");
     JRadioButton rbAjouter = new JRadioButton("Ajouter activity");
+    private String clubUtilisateur;
 
-    public ChoixRadioDirect() {
-        f.setSize(300, 150);
-        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        f.setLayout(new FlowLayout());
+    public ChoixRadioDirect(String clubUtilisateur) {
+        super("Choix");
+        this.clubUtilisateur = clubUtilisateur;
+
+        setSize(300, 150);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new FlowLayout());
 
         ButtonGroup group = new ButtonGroup();
         group.add(rbVoir);
         group.add(rbAjouter);
 
-        f.add(rbVoir);
-        f.add(rbAjouter);
+        add(rbVoir);
+        add(rbAjouter);
 
-        rbVoir.addActionListener(e -> JOptionPane.showMessageDialog(f, "Vous avez choisi : Voir Users"));
-        rbAjouter.addActionListener(e -> JOptionPane.showMessageDialog(f, "Vous avez choisi : Ajouter User"));
+        rbVoir.addActionListener(e -> {
+            this.setVisible(false);
+            new User(clubUtilisateur).setVisible(true); // si tu as une classe User
+        });
 
-        f.setVisible(true);
-    }
-
-    public static void main(String[] args) {
-        new ChoixRadioDirect();
+        rbAjouter.addActionListener(e -> {
+            this.setVisible(false);
+            new AddAct(clubUtilisateur).setVisible(true);
+        });
     }
 }

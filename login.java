@@ -1,49 +1,70 @@
 import javax.swing.*;
 import java.awt.*;
+import java.sql.*;
 
-public class login {
-    JFrame f = new JFrame("Login");
-    JLabel l1 = new JLabel("Nom d'utilisateur :");
-    JLabel l2 = new JLabel("Mot de passe :");
-    JTextField txt1 = new JTextField(15);
-    JPasswordField txt2 = new JPasswordField(15);
-    JButton bOk = new JButton("OK");
-    JButton bAnnuler = new JButton("Annuler");
+public class Login extends JFrame {
 
-    public login() {
-        f.setSize(350, 150);
-        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        f.setLayout(new BorderLayout());
-        JPanel panelChamps = new JPanel(new GridLayout(2, 2, 5, 2)); 
-        panelChamps.add(l1);
+    private Connection connexion;
+
+    public Login() {
+        super("Login");
+        setSize(350, 150);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JTextField txt1 = new JTextField(15);
+        JPasswordField txt2 = new JPasswordField(15);
+        JButton bOk = new JButton("OK");
+        JButton bAnnuler = new JButton("Annuler");
+
+        JPanel panelChamps = new JPanel(new GridLayout(2, 2, 5, 2));
+        panelChamps.add(new JLabel("Saisir votre mail :"));
         panelChamps.add(txt1);
-        panelChamps.add(l2);
+        panelChamps.add(new JLabel("Mot de passe :"));
         panelChamps.add(txt2);
-        panelChamps.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-        JPanel panelBoutons = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+
+        JPanel panelBoutons = new JPanel();
         panelBoutons.add(bOk);
         panelBoutons.add(bAnnuler);
 
-        f.add(panelChamps, BorderLayout.CENTER);
-        f.add(panelBoutons, BorderLayout.SOUTH);
-        bOk.addActionListener(e -> {
-            String username = txt1.getText();
-            String password = new String(txt2.getPassword());
-            if (username.isEmpty() || password.isEmpty()) {
-                JOptionPane.showMessageDialog(f, "Veuillez remplir tous les champs !", "Erreur", JOptionPane.WARNING_MESSAGE);
-            } 
-            else 
-            {
-                f.dispose();
-                new ChoixRadioDirect();
-            }
+        add(panelChamps, BorderLayout.CENTER);
+        add(panelBoutons, BorderLayout.SOUTH);
 
-        });
-        bAnnuler.addActionListener(e -> f.dispose());
-        f.setVisible(true);
+        try {
+            connexion = DriverManager.getConnection("jdbc:sqlite:club.db");
+        } catch (SQLException e1) {
+            JOptionPane.showMessageDialog(this, "Erreur de connexion : " + e1.getMessage());
+            e1.printStackTrace();
+            return;
+        }
+
+        bOk.addActionListener(e -> seConnecter(txt1.getText(), new String(txt2.getPassword())));
+        bAnnuler.addActionListener(e -> dispose());
     }
 
-    public static void main(String[] args) {
-        new login();
+    private void seConnecter(String email, String password) {
+        if (email.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs !", "Erreur", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String sql = "SELECT * FROM utilisateurs WHERE email=? AND password=?";
+        try (PreparedStatement pst = connexion.prepareStatement(sql)) {
+            pst.setString(1, email);
+            pst.setString(2, password);
+            try (ResultSet rs = pst.executeQuery()) {
+                if (rs.next()) {
+                    String clubUtilisateur = rs.getString("club");
+                    JOptionPane.showMessageDialog(this, "Connexion réussie ! Club : " + clubUtilisateur);
+                    dispose();
+                    new ChoixRadioDirect(clubUtilisateur).setVisible(true);
+                } else {
+                    JOptionPane.showMessageDialog(this, "Email ou mot de passe incorrect !", "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Erreur : " + ex.getMessage());
+            ex.printStackTrace();
+        }
     }
 }

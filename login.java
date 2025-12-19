@@ -1,21 +1,24 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.sql.*;
 
-public class Login extends JFrame {
+public class Login extends JFrame implements ActionListener{
 
     private Connection connexion;
+    
+    JTextField txt1 = new JTextField(15);
+    JPasswordField txt2 = new JPasswordField(15);
+    JButton bOk = new JButton("OK");
+    JButton bAnnuler = new JButton("Annuler");
 
     public Login() {
         super("Login");
         setSize(350, 150);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-
-        JTextField txt1 = new JTextField(15);
-        JPasswordField txt2 = new JPasswordField(15);
-        JButton bOk = new JButton("OK");
-        JButton bAnnuler = new JButton("Annuler");
+        Theme.applyFrame(this);
 
         JPanel panelChamps = new JPanel(new GridLayout(2, 2, 5, 2));
         panelChamps.add(new JLabel("Saisir votre mail :"));
@@ -31,18 +34,33 @@ public class Login extends JFrame {
         add(panelBoutons, BorderLayout.SOUTH);
 
         try {
-            connexion = DriverManager.getConnection("jdbc:sqlite:club.db");
+            connexion = DriverManager.getConnection
+                ("jdbc:mysql://localhost:3306/clubdb?useSSL=false&serverTimezone=UTC",
+                "root",
+                ""
+            );
         } catch (SQLException e1) {
             JOptionPane.showMessageDialog(this, "Erreur de connexion : " + e1.getMessage());
             e1.printStackTrace();
             return;
         }
 
-        bOk.addActionListener(e -> seConnecter(txt1.getText(), new String(txt2.getPassword())));
-        bAnnuler.addActionListener(e -> dispose());
+        bOk.addActionListener(this);
+        bAnnuler.addActionListener(this);
+    }
+    @Override
+    public void actionPerformed(ActionEvent e)
+    {
+        if (e.getSource()==bOk){
+            seConnecter(txt1.getText(), new String(txt2.getPassword()));
+
+        }else if(e.getSource()==bAnnuler){
+            dispose();
+        }
     }
 
-    private void seConnecter(String email, String password) {
+    public void seConnecter(String email, String password) 
+    {
         if (email.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs !", "Erreur", JOptionPane.WARNING_MESSAGE);
             return;
@@ -66,5 +84,9 @@ public class Login extends JFrame {
             JOptionPane.showMessageDialog(this, "Erreur : " + ex.getMessage());
             ex.printStackTrace();
         }
+    }
+    public static void main(String[] args) 
+    {
+        SwingUtilities.invokeLater(() -> new Login().setVisible(true));
     }
 }

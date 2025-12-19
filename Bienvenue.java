@@ -1,7 +1,13 @@
 import javax.swing.*;
-import java.awt.*;
+import java.awt.event.*;
 
-public class Bienvenue extends JFrame {
+public class Bienvenue extends JFrame implements ActionListener
+{
+    JRadioButton inscription = new JRadioButton("S'inscrire");
+    JRadioButton connecter = new JRadioButton("Se connecter");
+    JButton ok = new JButton("OK");
+    JButton annuler = new JButton("Annuler");
+
 
     public Bienvenue() {
         super("Bienvenue");
@@ -9,16 +15,10 @@ public class Bienvenue extends JFrame {
         setSize(300, 150);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        Theme.applyFrame(this);
 
-        JRadioButton inscription = new JRadioButton("S'inscrire");
-        JRadioButton connecter = new JRadioButton("Se connecter");
-
-        ButtonGroup group = new ButtonGroup();
-        group.add(inscription);
-        group.add(connecter);
-
-        JButton ok = new JButton("OK");
-        JButton annuler = new JButton("Annuler");
+    
+        
 
         JPanel radioPanel = new JPanel();
         radioPanel.add(inscription);
@@ -32,19 +32,39 @@ public class Bienvenue extends JFrame {
         add(radioPanel);
         add(buttonPanel);
 
-        ok.addActionListener(e -> {
-            if (inscription.isSelected()) {
+        ok.addActionListener(this);
+        annuler.addActionListener(this);
+    }
+    @Override
+    public void actionPerformed(ActionEvent e)
+    {
+        if(e.getSource()==ok)
+        {
+            if (inscription.isSelected()) 
+            {
                 dispose();
                 new Inscription().setVisible(true);
-            } else if (connecter.isSelected()) {
+            }
+             else if (connecter.isSelected()) 
+            {
                 dispose();
                 new Login().setVisible(true);
-            } else {
+            } 
+            else 
+            {
                 JOptionPane.showMessageDialog(this, "Veuillez sélectionner une option");
             }
-        });
 
-        annuler.addActionListener(e -> dispose());
+        }
+        
+        if(e.getSource()==annuler)
+        {
+            dispose();
+        }
+
+        
+
+       
     }
 
     public static void main(String[] args) {

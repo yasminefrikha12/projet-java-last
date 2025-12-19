@@ -18,9 +18,15 @@ public class User extends JFrame implements ActionListener {
         setTitle("Users");
         setSize(500, 300);
         setLocationRelativeTo(null);
+        Theme.applyFrame(this);
+
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         try {
-            connexion = DriverManager.getConnection("jdbc:sqlite:club.db");
+            connexion = DriverManager.getConnection
+                ("jdbc:mysql://localhost:3306/clubdb?useSSL=false&serverTimezone=UTC",
+                "root",
+                ""
+            );
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Erreur connexion DB : " + e.getMessage());
         }
@@ -52,16 +58,17 @@ public class User extends JFrame implements ActionListener {
     private void chargerUsers(DefaultTableModel model) {
     model.setRowCount(0);
     try {
-        String sql = "SELECT nom, prenom, email FROM utilisateurs WHERE club=?";
+        String sql = "SELECT nom , prenom , email , club FROM utilisateurs ";
         PreparedStatement pst = connexion.prepareStatement(sql);
-        pst.setString(1, clubUtilisateur);
+        
         ResultSet rs = pst.executeQuery();
 
         while (rs.next()) {
             model.addRow(new Object[]{
                 rs.getString("nom"),
                 rs.getString("prenom"),
-                rs.getString("email")
+                rs.getString("email"),
+                rs.getString("club")
              });
             }
         }catch (SQLException e) {
@@ -78,6 +85,9 @@ public class User extends JFrame implements ActionListener {
             new ChoixRadioDirect(clubUtilisateur).setVisible(true);
             dispose(); 
         }
+    }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new User("Microsoft").setVisible(true));
     }
 
     

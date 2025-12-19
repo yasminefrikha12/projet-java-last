@@ -1,5 +1,5 @@
 import javax.swing.*;
-import java.awt.*;
+
 import java.awt.event.*;
 import java.sql.*;
 import java.time.LocalDate;
@@ -29,10 +29,19 @@ public class AddAct extends JFrame implements ActionListener {
         setSize(400, 300);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+        Theme.applyFrame(this);
 
-        try {
-            connexion = DriverManager.getConnection("jdbc:sqlite:club.db");
-        } catch (SQLException e) {
+        try 
+        {
+            connexion = DriverManager.getConnection
+                ("jdbc:mysql://localhost:3306/clubdb?useSSL=false&serverTimezone=UTC",
+                "root",
+                ""
+            );
+            
+        } 
+        catch (SQLException e) 
+        {
             JOptionPane.showMessageDialog(this, "Erreur connexion DB : " + e.getMessage());
             e.printStackTrace();
         }
@@ -70,7 +79,8 @@ public class AddAct extends JFrame implements ActionListener {
     }
 
     @Override
-    public void actionPerformed(ActionEvent e) {
+    public void actionPerformed(ActionEvent e) 
+    {
 
         if (e.getSource() == boi7) {
 
@@ -106,7 +116,7 @@ public class AddAct extends JFrame implements ActionListener {
 
                 pst.setString(1, activity);
                 pst.setString(2, type);
-                pst.setString(3, dateStr);
+               pst.setDate(3, java.sql.Date.valueOf(dateStr));
                 pst.setString(4, clubUtilisateur);
 
                 pst.executeUpdate();
